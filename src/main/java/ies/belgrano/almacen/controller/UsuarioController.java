@@ -31,8 +31,13 @@ public class UsuarioController {
         return usuarioService.listarTodos();
     }
 
+
     @PostMapping
-    public Usuario crear(@RequestBody Usuario usuario) {
-        return usuarioService.guardar(usuario);
+    public ResponseEntity<Void> crear(@RequestBody Usuario usuario) {
+
+        // Temporalmente deshabilitado hasta implementar
+        // autenticación y autorización de administradores.
+        return ResponseEntity.status(403).build();
     }
+
 }

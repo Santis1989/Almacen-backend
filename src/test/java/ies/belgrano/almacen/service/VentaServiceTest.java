@@ -27,6 +27,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import java.util.Map;
+
 
 class VentaServiceTest {
 
@@ -35,20 +37,22 @@ class VentaServiceTest {
         private ProductoRepository productoRepository;
         private ClienteRepository clienteRepository;
         private VentaService ventaService;
-
+        private MovimientoCajaService movimientoCajaService;
         @BeforeEach
         void configurar() {
                 ventaRepository = mock(VentaRepository.class);
                 detalleVentaRepository = mock(DetalleVentaRepository.class);
                 productoRepository = mock(ProductoRepository.class);
                 clienteRepository = mock(ClienteRepository.class);
+                movimientoCajaService = mock(MovimientoCajaService.class);
 
                 ventaService = new VentaService(
-                                ventaRepository,
-                                detalleVentaRepository,
-                                productoRepository,
-                                clienteRepository);
-
+                        ventaRepository,
+                        detalleVentaRepository,
+                        productoRepository,
+                        clienteRepository,
+                        movimientoCajaService
+                );
                 // Simulamos el guardado de una venta.
                 when(ventaRepository.save(any(Venta.class)))
                                 .thenAnswer(invocacion -> {
@@ -111,8 +115,13 @@ class VentaServiceTest {
 
                 DetalleVentaRequest detalle = crearDetalle(1, "10");
 
+
                 Venta respuesta = ventaService.registrarVenta(
-                                venta, List.of(detalle));
+                        venta,
+                        List.of(detalle),
+                        Map.of(1, new BigDecimal("18000.00")),
+                        "CONTADO"
+                );
 
                 assertEquals(1, respuesta.getIdVenta());
                 assertImporte("18000.00", respuesta.getTotal());
@@ -145,8 +154,14 @@ class VentaServiceTest {
 
                 DetalleVentaRequest detalle = crearDetalle(1, "2");
 
+
                 Venta respuesta = ventaService.registrarVenta(
-                                venta, List.of(detalle));
+                        venta,
+                        List.of(detalle),
+                        Map.of(1, new BigDecimal("3240.00")),
+                        "CONTADO"
+                );
+
 
                 assertImporte("3600.00", respuesta.getSubtotal());
                 assertImporte("10.00", respuesta.getPorcentajeDescuento());
@@ -173,15 +188,21 @@ class VentaServiceTest {
 
                 DetalleVentaRequest detalle = crearDetalle(9999, "1");
 
+
+
                 ResourceNotFoundException error = assertThrows(
-                                ResourceNotFoundException.class,
-                                () -> ventaService.registrarVenta(
-                                                venta, List.of(detalle)));
+                        ResourceNotFoundException.class,
+                        () -> ventaService.registrarVenta(
+                                venta,
+                                List.of(detalle),
+                                Map.of(1, new BigDecimal("1800.00")),
+                                "CONTADO"
+                        )
+                );
 
                 assertEquals(
-                                "Producto no encontrado: 9999",
-                                error.getMessage());
-
+                        "Producto no encontrado: 9999",
+                        error.getMessage());
                 verify(ventaRepository, never()).save(any());
                 verify(detalleVentaRepository, never()).save(any());
                 verify(productoRepository, never()).save(any());
@@ -203,10 +224,16 @@ class VentaServiceTest {
 
                 DetalleVentaRequest detalle = crearDetalle(1, "1");
 
+
                 ResourceNotFoundException error = assertThrows(
-                                ResourceNotFoundException.class,
-                                () -> ventaService.registrarVenta(
-                                                venta, List.of(detalle)));
+                        ResourceNotFoundException.class,
+                        () -> ventaService.registrarVenta(
+                                venta,
+                                List.of(detalle),
+                                Map.of(1, new BigDecimal("1800.00")),
+                                "CONTADO"
+                        )
+                );
 
                 assertEquals(
                                 "Cliente no encontrado: 9999",
@@ -241,8 +268,13 @@ class VentaServiceTest {
                 DetalleVentaRequest detalleArroz = crearDetalle(1, "2");
                 DetalleVentaRequest detalleAzucar = crearDetalle(2, "3");
 
+
                 Venta respuesta = ventaService.registrarVenta(
-                                venta, List.of(detalleArroz, detalleAzucar));
+                        venta,
+                        List.of(detalleArroz, detalleAzucar),
+                        Map.of(1, new BigDecimal("7200.00")),
+                        "CONTADO"
+                );
 
                 assertImporte("7200.00", respuesta.getSubtotal());
                 assertImporte("0.00", respuesta.getMontoDescuento());

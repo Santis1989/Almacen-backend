@@ -5,26 +5,31 @@ import ies.belgrano.almacen.model.Cliente;
 import ies.belgrano.almacen.model.Fiado;
 import ies.belgrano.almacen.repository.ClienteRepository;
 import ies.belgrano.almacen.repository.FiadoRepository;
-
+import ies.belgrano.almacen.repository.PagoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import ies.belgrano.almacen.model.Venta;
+
 
 @Service
 public class FiadoService {
 
     private final FiadoRepository fiadoRepository;
     private final ClienteRepository clienteRepository;
+    private final PagoRepository pagoRepository;
 
     public FiadoService(
             FiadoRepository fiadoRepository,
-            ClienteRepository clienteRepository) {
+            ClienteRepository clienteRepository,
+            PagoRepository pagoRepository) {
 
         this.fiadoRepository = fiadoRepository;
         this.clienteRepository = clienteRepository;
+        this.pagoRepository = pagoRepository;
     }
 
     // Listar todos los fiados
@@ -50,6 +55,49 @@ public class FiadoService {
         return fiadoRepository.save(fiado);
     }
 
+    @Transactional
+    public Fiado crearDesdeVenta(
+            Venta venta,
+            BigDecimal importePendiente) {
+
+
+        if (venta == null || venta.getIdVenta() == null) {
+            throw new IllegalArgumentException(
+                    "La venta debe estar registrada.");
+        }
+
+        if (fiadoRepository.existsByVenta_IdVenta(
+                venta.getIdVenta())) {
+
+            throw new IllegalArgumentException(
+                    "La venta N° " + venta.getIdVenta()
+                            + " ya tiene un fiado registrado.");
+        }
+
+        if (venta.getCliente() == null) {
+            throw new IllegalArgumentException(
+                    "La venta debe tener un cliente.");
+        }
+
+        if (importePendiente == null
+                || importePendiente.compareTo(BigDecimal.ZERO) <= 0
+                || venta.getTotal() == null
+                || importePendiente.compareTo(venta.getTotal()) > 0) {
+
+            throw new IllegalArgumentException(
+                    "El importe pendiente debe ser mayor a cero "
+                            + "y no superar el total de la venta.");
+        }
+
+        Fiado fiado = new Fiado();
+
+        fiado.setVenta(venta);
+        fiado.setCliente(venta.getCliente());
+        fiado.setMontoTotal(importePendiente);
+        fiado.setSaldo(importePendiente);
+
+        return guardar(fiado);
+    }
     // Actualizar un fiado existente
     @Transactional
     public Fiado actualizar(Integer id, Fiado fiado) {
@@ -60,6 +108,20 @@ public class FiadoService {
         Fiado existente = fiadoRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Fiado no encontrado"));
+
+
+        if (existente.getVenta() != null) {
+            throw new IllegalStateException(
+                    "No se puede modificar directamente un fiado asociado a una venta. " +
+                            "Utilice el módulo de pagos para actualizar su saldo.");
+        }
+
+        if (pagoRepository.existsByFiado_IdFiado(id)) {
+            throw new IllegalStateException(
+                    "No se puede modificar directamente un fiado con pagos registrados. " +
+                            "Utilice el módulo de pagos para actualizar su saldo.");
+        }
+
 
         // Asignar el cliente validado
         existente.setCliente(fiado.getCliente());
@@ -127,10 +189,31 @@ public class FiadoService {
     }
 
     // Eliminar un fiado
+
+
     @Transactional
     public void eliminar(Integer id) {
-        fiadoRepository.deleteById(id);
+
+        Fiado fiado = fiadoRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "El fiado no existe"));
+
+        // Proteger fiados asociados a ventas
+        if (fiado.getVenta() != null) {
+            throw new IllegalStateException(
+                    "No se puede eliminar un fiado asociado a una venta.");
+        }
+
+        // Proteger fiados con pagos registrados
+        if (pagoRepository.existsByFiado_IdFiado(id)) {
+            throw new IllegalStateException(
+                    "No se puede eliminar un fiado que tiene pagos registrados.");
+        }
+
+        fiadoRepository.delete(fiado);
     }
+
 
     // Calcular el estado del fiado
     private void actualizarEstado(Fiado fiado) {

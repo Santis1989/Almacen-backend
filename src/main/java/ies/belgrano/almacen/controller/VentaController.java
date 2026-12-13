@@ -62,10 +62,15 @@ public class VentaController {
 
     @PostMapping
     public ResponseEntity<Venta> registrarVenta(@Valid @RequestBody VentaRequest request) {
-        Venta ventaGuardada =
-                ventaService.registrarVenta(
-                        request.getVenta(),
-                        request.getDetalles());
+
+
+        Venta ventaGuardada = ventaService.registrarVenta(
+                request.getVenta(),
+                request.getDetalles(),
+                request.getMediosPago(),
+                request.getTipoVenta()
+        );
+
         return ResponseEntity.ok(ventaGuardada);
     }
 }

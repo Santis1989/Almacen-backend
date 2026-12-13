@@ -10,4 +10,7 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
 
     List<Pago> findByFiado_IdFiadoOrderByFechaAsc(Integer idFiado);
 
+    boolean existsByFiado_IdFiado(Integer idFiado);
+
+
 }

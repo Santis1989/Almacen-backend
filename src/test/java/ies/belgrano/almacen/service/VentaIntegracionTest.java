@@ -15,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -58,8 +58,12 @@ class VentaIntegracionTest {
                 venta.setPorcentajeDescuento(BigDecimal.ZERO);
 
                 Venta respuesta = ventaService.registrarVenta(
-                                venta,
-                                List.of(detalleArroz, detalleAzucar));
+                        venta,
+                        List.of(detalleArroz, detalleAzucar),
+                        Map.of(1, new BigDecimal("15600.00")),
+                        "CONTADO"
+                );
+
 
                 assertNotNull(respuesta);
                 assertNotNull(respuesta.getIdVenta());
@@ -119,9 +123,13 @@ class VentaIntegracionTest {
                 Venta venta = new Venta();
                 venta.setPorcentajeDescuento(new BigDecimal("10"));
 
+
                 Venta respuesta = ventaService.registrarVenta(
-                                venta,
-                                List.of(detalleArroz, detalleAzucar));
+                        venta,
+                        List.of(detalleArroz, detalleAzucar),
+                        Map.of(1, new BigDecimal("6480.00")),
+                        "CONTADO"
+                );
 
                 assertNotNull(respuesta);
                 assertNotNull(respuesta.getIdVenta());
@@ -177,9 +185,13 @@ class VentaIntegracionTest {
                 Venta venta = new Venta();
                 venta.setPorcentajeDescuento(BigDecimal.ZERO);
 
+
                 Venta respuesta = ventaService.registrarVenta(
-                                venta,
-                                List.of(primerDetalle, segundoDetalle));
+                        venta,
+                        List.of(primerDetalle, segundoDetalle),
+                        Map.of(1, new BigDecimal("23400.00")),
+                        "CONTADO"
+                );
 
                 assertNotNull(respuesta);
                 assertNotNull(respuesta.getIdVenta());

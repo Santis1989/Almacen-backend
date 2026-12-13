@@ -1,4 +1,3 @@
-
 package ies.belgrano.almacen.model;
 
 import jakarta.persistence.*;
@@ -17,6 +16,10 @@ public class Fiado {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_cliente", nullable = false)
     private Cliente cliente;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_venta", nullable = true)
+    private Venta venta;
 
     @Column(name = "fecha")
     private LocalDateTime fecha;
@@ -79,6 +82,14 @@ public class Fiado {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public Venta getVenta() {
+        return venta;
+    }
+
+    public void setVenta(Venta venta) {
+        this.venta = venta;
     }
 
     @PrePersist
