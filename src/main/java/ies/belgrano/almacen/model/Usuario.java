@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "usuarios")
+//Representa un usuario del sistema.
 public class Usuario {
 
     @Id
