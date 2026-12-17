@@ -68,6 +68,7 @@ public class ProductoService {
         producto.setPrecioVenta(datos.getPrecioVenta());
         producto.setStock(datos.getStock());
         producto.setStockMinimo(datos.getStockMinimo());
+        producto.setFechaVencimiento(datos.getFechaVencimiento());
     }
 
     // Convertir entidad a DTO de respuesta
@@ -80,7 +81,8 @@ public class ProductoService {
                 producto.getPrecioCompra(),
                 producto.getPrecioVenta(),
                 producto.getStock(),
-                producto.getStockMinimo()
+                producto.getStockMinimo(),
+                producto.getFechaVencimiento()
         );
     }
 
