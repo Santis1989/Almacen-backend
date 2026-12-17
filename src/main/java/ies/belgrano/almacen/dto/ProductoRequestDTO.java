@@ -1,14 +1,17 @@
 
 package ies.belgrano.almacen.dto;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+//import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Min;
-
-import java.math.BigDecimal;
 
 public class ProductoRequestDTO {
 
@@ -74,7 +77,8 @@ public class ProductoRequestDTO {
     public void setPrecioVenta(BigDecimal precioVenta) {
         this.precioVenta = precioVenta;
     }
-
+    
+   // @JsonProperty("cantidadDisponible")
     public Double getStock() {
         return stock;
     }
@@ -86,8 +90,18 @@ public class ProductoRequestDTO {
     public Integer getStockMinimo() {
         return stockMinimo;
     }
+    
+    private LocalDate fechaVencimiento;
 
     public void setStockMinimo(Integer stockMinimo) {
         this.stockMinimo = stockMinimo;
     }
+
+	public LocalDate getFechaVencimiento() {
+		return fechaVencimiento;
+	}
+
+	public void setFechaVencimiento(LocalDate fechaVencimiento) {
+		this.fechaVencimiento = fechaVencimiento;
+	}
 }

@@ -1,9 +1,17 @@
 package ies.belgrano.almacen.model;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "productos")
@@ -31,6 +39,9 @@ public class Producto {
 
     @Column(name = "stock_minimo")
     private Integer stockMinimo;
+    
+    @Column(name = "fecha_vencimiento")
+    private LocalDate fechaVencimiento;
 
     @OneToMany(mappedBy = "producto")
     private List<DetalleVenta> detallesVenta = new ArrayList<>();
@@ -101,4 +112,12 @@ public class Producto {
     public void setDetallesVenta(List<DetalleVenta> detallesVenta) {
         this.detallesVenta = detallesVenta;
     }
+
+	public LocalDate getFechaVencimiento() {
+		return fechaVencimiento;
+	}
+
+	public void setFechaVencimiento(LocalDate fechaVencimiento) {
+		this.fechaVencimiento = fechaVencimiento;
+	}
 }
