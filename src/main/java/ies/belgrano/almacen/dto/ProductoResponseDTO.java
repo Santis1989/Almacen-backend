@@ -4,6 +4,8 @@ package ies.belgrano.almacen.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 //import com.fasterxml.jackson.annotation.JsonProperty;
 public class ProductoResponseDTO {
 
@@ -11,6 +13,7 @@ public class ProductoResponseDTO {
     //@JsonProperty("nombreProducto")
     private String nombre;
     private String descripcion;
+    @JsonIgnore 
     private BigDecimal precioCompra;
     private BigDecimal precioVenta;
     //@JsonProperty("cantidadDisponible")
